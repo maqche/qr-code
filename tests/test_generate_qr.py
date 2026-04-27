@@ -1,5 +1,10 @@
+import os
+import tempfile
+
 import pytest
-from generate_qr import parse_size, validate_filename
+from PIL import Image
+
+from generate_qr import parse_size, validate_filename, generate_qr
 
 
 def test_parse_size_valid():
@@ -52,3 +57,34 @@ def test_validate_filename_path_traversal():
 def test_validate_filename_absolute_path():
     with pytest.raises(ValueError, match="path separators"):
         validate_filename("/etc/passwd")
+
+
+def test_generate_qr_creates_file():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_path = os.path.join(tmpdir, "test_qr.png")
+        generate_qr("https://example.com", 300, output_path)
+        assert os.path.isfile(output_path)
+
+
+def test_generate_qr_correct_dimensions():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_path = os.path.join(tmpdir, "test_qr.png")
+        generate_qr("hello", 400, output_path)
+        img = Image.open(output_path)
+        assert img.size == (400, 400)
+
+
+def test_generate_qr_creates_output_subdir():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        subdir = os.path.join(tmpdir, "output")
+        output_path = os.path.join(subdir, "test_qr.png")
+        generate_qr("test", 200, output_path)
+        assert os.path.isfile(output_path)
+
+
+def test_generate_qr_small_size():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_path = os.path.join(tmpdir, "tiny.png")
+        generate_qr("x", 50, output_path)
+        img = Image.open(output_path)
+        assert img.size == (50, 50)
