@@ -18,7 +18,7 @@ def validate_filename(value: str) -> str:
         raise ValueError("filename must not be empty.")
     if os.path.basename(value.strip()) != value.strip():
         raise ValueError("filename must not contain path separators.")
-    return value
+    return value.strip()
 
 
 def generate_qr(text: str, size: int, output_path: str) -> None:
