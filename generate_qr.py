@@ -16,6 +16,8 @@ def parse_size(value: str) -> int:
 def validate_filename(value: str) -> str:
     if not value.strip():
         raise ValueError("filename must not be empty.")
+    if os.path.basename(value.strip()) != value.strip():
+        raise ValueError("filename must not contain path separators.")
     return value
 
 
@@ -36,6 +38,9 @@ def generate_qr(text: str, size: int, output_path: str) -> None:
 
 def main():
     text = input("Enter string to encode: ").strip()
+    if not text:
+        print("Error: string to encode must not be empty.")
+        return
 
     raw_size = input("Enter output size in pixels (e.g. 300): ").strip()
     try:

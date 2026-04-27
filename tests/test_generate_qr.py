@@ -42,3 +42,13 @@ def test_validate_filename_empty():
 def test_validate_filename_whitespace_only():
     with pytest.raises(ValueError, match="empty"):
         validate_filename("   ")
+
+
+def test_validate_filename_path_traversal():
+    with pytest.raises(ValueError, match="path separators"):
+        validate_filename("../evil")
+
+
+def test_validate_filename_absolute_path():
+    with pytest.raises(ValueError, match="path separators"):
+        validate_filename("/etc/passwd")
